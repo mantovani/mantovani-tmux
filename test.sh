@@ -224,7 +224,9 @@ if [ -x "$BIN" ]; then
   chk "two fixed-width throughput fields" "$rates" "2"
   # Deterministic: the property is that it terminates. Polling the process
   # table right after running it races the kernel reaping the child.
-  if timeout 5 "$BIN" render ff69b4 7a004b >/dev/null 2>&1; then
+  # perl rather than timeout(1): macOS does not ship timeout, and "command not
+  # found" reads here as a render that never exited. The alarm survives exec.
+  if perl -e 'alarm 5; exec @ARGV or exit 127' "$BIN" render ff69b4 7a004b >/dev/null 2>&1; then
     ok "render exits rather than looping"
   else
     bad "render did not exit within 5s — it is behaving like a daemon"
@@ -256,7 +258,9 @@ if [ -x "$BIN" ]; then
   chk "America/Sao_Paulo"              "$(TZ=America/Sao_Paulo "$BIN" tz)" "-3"
   chk "UTC"                            "$(TZ=UTC               "$BIN" tz)" "0"
   chk "Asia/Kolkata (half-hour offset)" "$(TZ=Asia/Kolkata      "$BIN" tz)" "+5:30"
-  chk "Pacific/Chatham (45-min offset)" "$(TZ=Pacific/Chatham   "$BIN" tz)" "+12:45"
+  # Eucla, not Chatham: these pins are only true all year in zones without DST,
+  # and Chatham moves to +13:45 every southern summer.
+  chk "Australia/Eucla (45-min offset)" "$(TZ=Australia/Eucla   "$BIN" tz)" "+8:45"
   chk "Asia/Tokyo (+0900, octal trap)"  "$(TZ=Asia/Tokyo        "$BIN" tz)" "+9"
 fi
 
