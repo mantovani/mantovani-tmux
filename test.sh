@@ -304,6 +304,17 @@ chk "Apple Terminal does not"        "$(tf_rgb Apple_Terminal b)" "no"
 chk "ssh (no TERM_PROGRAM) gets RGB" "$(tf_rgb ''             c)" "yes"
 
 echo
+echo "=== 13c. Copies reach the system clipboard ==="
+# Options only: actually copying would overwrite the clipboard of whoever runs this.
+H="$(newhome)"; d="$(mktemp -d /tmp/tmuxm-sock.XXXXXX)"   # short path, see 13b
+HOME="$H" tmux -S "$d/s" -f "$REPO/tmux.conf" new-session -d -x 80 -y 24 sleep 30 2>/dev/null
+chk "programs in panes may set the clipboard" "$(tmux -S "$d/s" show -sv set-clipboard 2>/dev/null)" "on"
+if command -v pbcopy >/dev/null 2>&1; then want='LC_CTYPE=en_US.UTF-8 pbcopy'; else want=''; fi
+chk "copy-command is pbcopy only where it exists" "$(tmux -S "$d/s" show -sv copy-command 2>/dev/null)" "$want"
+tmux -S "$d/s" kill-server 2>/dev/null
+rm -rf "$H" "$d"
+
+echo
 
 echo "=== 14. The generated bar calls the binary, not the old scripts ==="
 H="$(newhome)"

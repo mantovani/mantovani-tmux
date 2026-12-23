@@ -421,8 +421,20 @@ Measured on Linux/x86_64 with an NVIDIA dGPU:
 | `C-a` `Shift+I` | TPM: install plugins from `@plugin` declarations |
 | `C-a` `Shift+U` | TPM: update plugins |
 
-`mode-keys vi` is set so `copy-mode-vi` bindings work; the actual clipboard bind (`y` →
-`xclip`/`pbcopy`) is per-machine and belongs in `~/.tmux.local.conf`.
+### Clipboard
+
+Drag, double-click (word) or triple-click (line) copies to the system clipboard on release;
+paste with the terminal's own `Cmd+V` / `Ctrl+Shift+V`.
+
+- **macOS** copies go to `pbcopy`, with no terminal permission needed.
+- **Everywhere else, and over ssh**, copies travel as OSC 52, which the terminal must allow.
+  In iTerm2: *Settings → General → Selection → Applications in terminal may access clipboard*.
+- `set-clipboard on` lets programs inside panes set the clipboard too, which is what makes
+  copying from a remote tmux work. To refuse that on one machine, put
+  `set -s set-clipboard external` in `~/.tmux.local.conf`.
+
+`mode-keys vi` is set so `copy-mode-vi` bindings work. A terminal without OSC 52 on Linux
+still needs a per-machine `xclip`/`wl-copy` binding in `~/.tmux.local.conf`.
 
 ## Layout
 
